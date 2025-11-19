@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarjetas de Aprendizaje</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --primary: #5598ef;
+    --primary-transparent: rgba(85, 152, 239, 0.23);
+    --bg: #F2F2F2;
+    --text: #1b2e4a;
+    --button: #F7B923;
+  }
+
+  body {
+    font-family: 'Ubuntu', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px 0;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  header img {
+    width: 160px;
+  }
+
+  .container {
+    max-width: 600px;
+    background: #fff;
+    margin: 0 auto;
+    border-radius: 20px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    overflow: hidden;
+    padding-bottom: 60px;
+    text-align: center;
+  }
+
+  .instrucciones {
+    background-color: var(--primary-transparent);
+    border: 2px solid var(--primary);
+    border-radius: 15px;
+    padding: 25px 30px;
+    margin: 30px auto 20px auto;
+    max-width: 80%;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  }
+
+  .instrucciones h1 {
+    font-weight: 700;
+    font-size: 1.6rem;
+    margin: 0 0 10px 0;
+    color: var(--text);
+  }
+
+  .instrucciones h2 {
+    color: var(--text);
+    margin: 0 0 10px 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .instrucciones p {
+    font-size: 15px;
+    color: #333;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .flashcard {
+    width: 400px;
+    height: 250px;
+    perspective: 1000px;
+    margin: 25px auto 0 auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.8s;
+    transform-style: preserve-3d;
+    cursor: pointer;
+  }
+
+  .flashcard.flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .card-front {
+    background: #fff;
+  }
+
+  .card-back {
+    background: var(--primary);
+    color: white;
+    transform: rotateY(180deg);
+  }
+
+  .controls {
+    margin-top: 70px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+  }
+
+  button {
+    background-color: var(--button);
+    color: var(--text);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 25px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    filter: brightness(0.9);
+  }
+
+  .counter {
+    margin-top: 25px;
+    font-size: 15px;
+    color: #444;
+    text-align: center;
+  }
+</style>
+</head>
+
+<body>
+  <header>
+    <img src="https://i.postimg.cc/jjhKsB9K/logo.png" alt="Logo FlashLearn">
+  </header>
+
+  <div class="container">
+    <div class="instrucciones">
+      <h1>Tarjetas de Aprendizaje</h1>
+      <h2>Instrucciones</h2>
+      <p>
+        Lee la pregunta, intenta responder mentalmente y luego presiona “Voltear” para ver la respuesta.<br><br>
+        Usa los botones “Anterior” y “Siguiente” para cambiar de tarjeta.
+      </p>
+    </div>
+
+    <div class="flashcard" id="flashcard">
+      <div class="card-inner" id="cardInner">
+        <div class="card-front" id="cardFront"></div>
+        <div class="card-back" id="cardBack"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="prevBtn">Anterior</button>
+      <button id="flipBtn">Voltear</button>
+      <button id="nextBtn">Siguiente</button>
+    </div>
+
+    <div class="counter" id="counter"></div>
+  </div>
+
+  <script>
+    const flashcardsData = [
+      {
+        front: "¿Qué debes hacer ante una señal de ‘PARE’?",
+        back: "Detente completamente, observa ambos lados y continúa solo si es seguro.\n\n¿Por qué crees que muchos conductores no respetan esta señal?"
+      },
+      {
+        front: "¿Cuál es el límite de velocidad en zona escolar?",
+        back: "30 km/h. Es una zona de alta vulnerabilidad.\n\n¿Qué pasaría si no existieran límites en estas zonas?"
+      },
+      {
+        front: "¿Por qué es importante usar el casco?",
+        back: "Protege tu vida en caso de accidente. No usarlo es una infracción grave.\n\n¿Qué mensaje darías a un amigo que no usa casco?"
+      },
+      {
+        front: "¿Qué documento demuestra que tienes permiso para conducir?",
+        back: "La licencia de conducción, que debe estar vigente.\n\n¿Por qué crees que la licencia requiere exámenes teóricos y prácticos?"
+      },
+      {
+        front: "¿Qué debes hacer si un peatón cruza fuera de la cebra?",
+        back: "Reducir la velocidad y permitirle pasar. La prioridad sigue siendo la vida.\n\n¿Qué valores reflejas al respetar al peatón?"
+      },
+      {
+        front: "¿Está permitido conducir después de beber alcohol?",
+        back: "No. Cualquier grado de alcohol está prohibido según la ley colombiana.\n\n¿Por qué crees que esta norma es tan estricta?"
+      }
+    ];
+
+    let current = 0;
+    const flashcard = document.getElementById('flashcard');
+    const cardFront = document.getElementById('cardFront');
+    const cardBack = document.getElementById('cardBack');
+    const counter = document.getElementById('counter');
+
+    function renderCard() {
+      flashcard.classList.remove('flipped');
+      cardFront.innerHTML = `<h3>${flashcardsData[current].front}</h3>`;
+      cardBack.innerHTML = `<h3>${flashcardsData[current].back.replace(/\n/g, '<br>')}</h3>`;
+      counter.textContent = `Tarjeta ${current + 1} de ${flashcardsData.length}`;
+    }
+
+    document.getElementById('flipBtn').addEventListener('click', () => {
+      flashcard.classList.toggle('flipped');
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      current = (current + 1) % flashcardsData.length;
+      renderCard();
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      current = (current - 1 + flashcardsData.length) % flashcardsData.length;
+      renderCard();
+    });
+
+    renderCard();
+  </script>
+</body>
+</html>
